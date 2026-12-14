@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PranaSetu — Epics &amp; Delivery Command Dashboard</title>
+  <style>
+    :root {
+      --navy: #0B1221;
+      --navy-card: #111B2E;
+      --navy-elevated: #17233B;
+      --navy-border: #233354;
+      --amber: #F5A623;
+      --amber-soft: rgba(245, 166, 35, 0.14);
+      --teal: #00D4B6;
+      --teal-soft: rgba(0, 212, 182, 0.14);
+      --coral: #FF4D4F;
+      --coral-soft: rgba(255, 77, 79, 0.14);
+      --blue: #4F86FF;
+      --blue-soft: rgba(79, 134, 255, 0.14);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 18, 33, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--navy-border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      display: grid; place-items: center; font-weight: 900; color: var(--navy); font-size: 1.15rem;
+      box-shadow: 0 0 20px rgba(0, 212, 182, 0.25);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { font-size: 0.78rem; color: var(--teal); font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      padding: 8px 14px; border-radius: 9px; border: 1px solid var(--navy-border);
+      background: var(--navy-elevated); color: var(--text); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); }
+    .btn.primary { background: var(--teal); color: var(--navy); border-color: var(--teal); font-weight: 800; }
+    .btn.primary:hover { filter: brightness(1.08); color: var(--navy); }
+    .container { max-width: 1380px; margin: 0 auto; padding: 26px 28px 64px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--navy-card); border: 1px solid var(--navy-border);
+      border-radius: var(--radius); padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+    .kpi-val { font-size: 1.7rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .c-teal { color: var(--teal); }
+    .c-amber { color: var(--amber); }
+    .c-coral { color: var(--coral); }
+    .c-blue { color: var(--blue); }
+
+    /* Progress bar */
+    .overall-progress {
+      background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: var(--radius);
+      padding: 16px 20px; margin-bottom: 22px;
+    }
+    .progress-head { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+    .bar-track { height: 10px; background: #070C17; border-radius: 999px; overflow: hidden; border: 1px solid var(--navy-border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--amber)); transition: width 0.3s ease; }
+
+    /* Tabs & Filters */
+    .controls {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      padding: 9px 16px; border-radius: 9px; border: 1px solid var(--navy-border);
+      background: var(--navy-card); color: var(--muted); font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+    select, input[type="search"] {
+      background: var(--navy-card); color: var(--text); border: 1px solid var(--navy-border);
+      padding: 8px 12px; border-radius: 9px; font-size: 0.84rem; outline: none;
+    }
+    select:focus, input[type="search"]:focus { border-color: var(--teal); }
+
+    /* Pills */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .pill.done { background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(0,212,182,0.35); }
+    .pill.in_progress { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,166,35,0.4); }
+    .pill.todo { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(79,134,255,0.35); }
+    .pill.p0 { background: var(--coral-soft); color: var(--coral); border: 1px solid rgba(255,77,79,0.35); }
+    .pill.p1 { background: rgba(148,163,184,0.15); color: #CBD5E1; border: 1px solid rgba(148,163,184,0.3); }
+
+    /* Epics List View */
+    .epic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .epic-card {
+      background: var(--navy-card); border: 1px solid var(--navy-border);
+      border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .epic-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .epic-id { font-size: 0.75rem; font-weight: 800; color: var(--amber); letter-spacing: 0.7px; }
+    .epic-title { font-size: 1.08rem; font-weight: 800; margin-top: 2px; }
+    .epic-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); }
+    .epic-summary { font-size: 0.85rem; color: #CBD5E1; }
+    .story-list { display: flex; flex-direction: column; gap: 8px; }
+    .story-item {
+      background: var(--navy-elevated); border: 1px solid var(--navy-border);
+      border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .story-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .story-title { font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .story-code { font-family: monospace; color: var(--teal); font-size: 0.78rem; }
+    .story-ac { margin-left: 16px; font-size: 0.77rem; color: var(--muted); }
+    .story-ac li { margin-bottom: 2px; }
+    .status-select {
+      padding: 4px 8px; font-size: 0.74rem; border-radius: 6px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Kanban */
+    .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .col {
+      background: var(--navy-card); border: 1px solid var(--navy-border);
+      border-radius: var(--radius); padding: 14px; min-height: 480px;
+    }
+    .col-head {
+      display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px;
+      margin-bottom: 12px; border-bottom: 1px solid var(--navy-border); font-weight: 800; font-size: 0.9rem;
+    }
+    .col-cards { display: flex; flex-direction: column; gap: 10px; }
+    .k-card {
+      background: var(--navy-elevated); border: 1px solid var(--navy-border);
+      border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .k-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); }
+
+    /* Roadmap & Matrix Tables */
+    .table-wrap {
+      background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: var(--radius); overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th {
+      text-align: left; padding: 13px 16px; background: var(--navy-elevated);
+      color: var(--teal); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.6px;
+      border-bottom: 1px solid var(--navy-border);
+    }
+    td { padding: 13px 16px; border-bottom: 1px solid var(--navy-border); vertical-align: top; color: #E2E8F0; }
+    tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .epic-grid, .kanban { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PS</div>
+      <div>
+        <h1>PranaSetu (प्राणसेतु) — Epics &amp; Delivery Dashboard</h1>
+        <p>Odisha Golden-Hour Grid &bull; The Glasses Principle &bull; 8 Epics / 32 Stories</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="reloadFromRepo()">Sync docs/epics.json</button>
+      <button class="btn" onclick="resetLocalChanges()">Reset Local Overrides</button>
+      <button class="btn primary" onclick="exportJson()">Export Epics JSON</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpis"></section>
+
+    <section class="overall-progress">
+      <div class="progress-head">
+        <span>Overall MVP Delivery Progress</span>
+        <span id="progress-text">0% (0 / 32 stories)</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="progress-fill" style="width:0%"></div></div>
+    </section>
+
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab active" onclick="setTab('epics', this)">Epics Breakdown (8)</button>
+        <button class="tab" onclick="setTab('kanban', this)">Kanban Board (32)</button>
+        <button class="tab" onclick="setTab('roadmap', this)">8-Day Roadmap</button>
+        <button class="tab" onclick="setTab('matrix', this)">Architecture &amp; Chaos Coverage</button>
+      </div>
+      <div class="filters">
+        <input type="search" id="searchInput" placeholder="Search story, portal, API..." oninput="render()" />
+        <select id="epicFilter" onchange="render()"><option value="ALL">All Epics</option></select>
+        <select id="statusFilter" onchange="render()">
+          <option value="ALL">All Statuses</option>
+          <option value="todo">To Do</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="view-root"></div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'pranasetu_epics_state_v1';
+    const EMBEDDED_DATA = {
+      epics: [
+        {
+          id: "EPIC-1", title: "Epics & Delivery Tracking Dashboard", day: "Day 1", priority: "P0",
+          layer: "Governance & Planning", owner: "Lead Architect",
+          summary: "Divide PRD & Master Blueprint into 8 Epics and 32 Stories and publish an interactive Epics Dashboard before building product modules.",
+          dependencies: [],
+          stories: [
+            { id: "PS-101", title: "Canonical Epics & Stories JSON Manifest", status: "done", priority: "P0", points: 2, portal: "docs/epics.json", acceptance_criteria: ["8 Epics & 32 Stories mapped to PRD & Master Blueprint", "Explicit dependencies & day targets"] },
+            { id: "PS-102", title: "Standalone Interactive Epics Dashboard HTML", status: "done", priority: "P0", points: 3, portal: "epics-dashboard.html", acceptance_criteria: ["Kanban, Epic Cards, 8-Day Roadmap & Chaos Matrix views", "LocalStorage persistence + JSON export"] },
+            { id: "PS-103", title: "Live /epics Route in Next.js App", status: "todo", priority: "P0", points: 3, portal: "/epics", acceptance_criteria: ["Reads shared epics.json & FastAPI module health", "Interactive filters by Epic, Priority & Status"] }
+          ]
+        },
+        {
+          id: "EPIC-2", title: "Core Infrastructure, PostGIS Schema & Odisha Seed Grid", day: "Day 1–2", priority: "P0",
+          layer: "Infra & Data Layer", owner: "Backend & Infra",
+          summary: "Stand up monorepo (Next.js 15 + FastAPI), Docker Compose (PostGIS 16 + Redis 7), 3-Tier RBAC/Zero-Login auth, and real Odisha seed coordinates.",
+          dependencies: ["EPIC-1"],
+          stories: [
+            { id: "PS-201", title: "Docker Compose (PostGIS 16 + Redis 7) & Monorepo Config", status: "todo", priority: "P0", points: 3, portal: "Infra", acceptance_criteria: ["docker-compose.yml boots PostGIS and Redis cleanly", ".env.example supports Docker & Supabase/Upstash"] },
+            { id: "PS-202", title: "PostgreSQL + PostGIS Sovereign Schema & Incident FSM", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Hospitals, Rakshaks, Ambulances, Incidents, Outbox, e-DAR, Rah-Veer tables", "GIST spatial indexes"] },
+            { id: "PS-203", title: "Seed 15 Odisha Hospitals, 25 Rakshaks & 6 Ambulances", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Includes DHH Bhadrak, SCB Cuttack, and empanelled private ERs", "Covers Bhadrak, Keonjhar, Cuttack, Sundargarh, Nuapada"] },
+            { id: "PS-204", title: "3-Tier Sovereign RBAC, Device PIN & Zero-Login Token Auth", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Zero-login 30m signed token for Rakshaks", "Device-bound PIN for 108 crew & role badges"] }
+          ]
+        },
+        {
+          id: "EPIC-3", title: "Machine-First Layer 1 Intake & Non-Blocking Shadow Voice AI", day: "Day 4", priority: "P0",
+          layer: "Backend Intake", owner: "AI & Intake Eng",
+          summary: "Ingest crashes automatically via Sensor JSON, 160-byte 2G SMS, Phase-2 IoT stub, and Shadow Odia/Hindi Voice AI with 0ms human bypass.",
+          dependencies: ["EPIC-2"],
+          stories: [
+            { id: "PS-301", title: "Unified Sensor Intake (PHONE_MEMS, CCTV_IEMS, I3MS_TRUCK, LORA_SOS)", status: "todo", priority: "P0", points: 5, portal: "/api/v1/intake/sensor", acceptance_criteria: ["Validates g_force, mappls_eloc, confidence & timestamp", "Auto-creates Incident & fans out via WebSocket"] },
+            { id: "PS-302", title: "160-Byte Offline 2G SMS Packet Parser (PS1|lat,lng|HEAD|2|CRC16)", status: "todo", priority: "P0", points: 3, portal: "/api/v1/intake/sms-webhook", acceptance_criteria: ["Parses compressed PS1 packet & checks CRC16", "Supports Twilio/Fast2SMS webhook payloads"] },
+            { id: "PS-303", title: "Non-Blocking Shadow Odia/Hindi Voice AI (Bhashini/Groq/Gemini)", status: "todo", priority: "P0", points: 5, portal: "/api/v1/intake/voice", acceptance_criteria: ["Extracts strict JSON trauma tags", "0ms bypass to Human 108 Queue when Kill AI is ON"] },
+            { id: "PS-304", title: "Phase-2 LoRaWAN / i3MS Hardware Ingestion Webhook Stub", status: "todo", priority: "P1", points: 2, portal: "/api/v1/iot/webhook", acceptance_criteria: ["Accepts MQTTS/i3MS telemetry into intake pipeline"] }
+          ]
+        },
+        {
+          id: "EPIC-4", title: "Zero-App Rakshak Activation & Signed ₹25k Rah-Veer Proof", day: "Day 2 & 5", priority: "P0",
+          layer: "First-Aid & Community", owner: "Backend & Volunteer UX",
+          summary: "Dispatch 3 nearest Rakshaks within 2km using PostGIS + Redis SETNX atomic locks, 30s SMS/IVR + 45s 5km cascade, and signed ₹25k Rah-Veer QR PDF.",
+          dependencies: ["EPIC-2"],
+          stories: [
+            { id: "PS-401", title: "PostGIS 2km Search + 45s 5km Cascade + Redis SETNX Lock", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["ST_DWithin(2000m) returns 3 nearest active Rakshaks", "SET NX EX 900 prevents concurrent claim collisions"] },
+            { id: "PS-402", title: "WhatsApp / 2G SMS Dispatch Adapter & 30s Fallback Simulator", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Meta WhatsApp / Twilio when keyed; live simulator otherwise", "30s escalation to SMS/IVR if unclaimed"] },
+            { id: "PS-403", title: "Zero-Login Volunteer Link (/rakshak/[token]) with Audio First-Aid", status: "todo", priority: "P0", points: 3, portal: "/rakshak/[token]", acceptance_criteria: ["Crash pin + 3-step audio first-aid guide", "One-tap Accept / Reached Spot updates timeline"] },
+            { id: "PS-404", title: "Signed QR & PDF ₹25,000 Rah-Veer Certificate Generator", status: "todo", priority: "P0", points: 3, portal: "/api/v1/incidents/{id}/rah-veer", acceptance_criteria: ["HMAC-SHA256 signed QR payload + downloadable PDF", "Issued immediately upon 1-tap ER QR scan"] }
+          ]
+        },
+        {
+          id: "EPIC-5", title: "Mappls-First / MapLibre-Fallback & 6h TTL Trauma Router", day: "Day 2–3", priority: "P0",
+          layer: "Geospatial & Clinical Routing", owner: "Routing & Clinical Eng",
+          summary: "Combine Mappls Route ETA + MapLibre/OSRM fallback with 6-hour Redis TTL, hard clinical gates, 10s Auto-IVR confirm, and deterministic weighted scoring.",
+          dependencies: ["EPIC-2"],
+          stories: [
+            { id: "PS-501", title: "Mappls OAuth2 ETA + Mappls Pin (eLoc) Client with OSRM Fallback", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Redis-cached Mappls OAuth2 token + route_eta call", "Seamless OSRM / NH-SH Haversine fallback"] },
+            { id: "PS-502", title: "6-Hour Redis TTL Hospital Truth Store & Passive 108 Rating", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["hosp:status:{id} EXPIRE 21600 for CT/Blood/Anesthetist/ICU", "2-sec 108 arrival rating updates trust"] },
+            { id: "PS-503", title: "Hard Clinical Gate, 10s Auto-IVR Fallback & Weighted Scoring Engine", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Rejects closed DHH Bhadrak on HEAD injury", "Triggers 10s Auto-IVR & locks best empanelled private ER"] },
+            { id: "PS-504", title: "Unified PranaMap Component (Mappls Vector SDK + MapLibre + Offline HUD)", status: "todo", priority: "P0", points: 5, portal: "apps/web", acceptance_criteria: ["Mappls Vector SDK v3.0 primary, MapLibre+OSM fallback", "IndexedDB cached polyline when offline"] }
+          ]
+        },
+        {
+          id: "EPIC-6", title: "4 Live Role Portals & Offline-First 108 Ambulance PWA", day: "Day 3–6", priority: "P0",
+          layer: "Frontend Portals", owner: "Frontend & PWA Eng",
+          summary: "Build /command, /ambulance (Serwist + Dexie.js offline PWA), /hospital, /police, and /sos in the high-contrast emergency command aesthetic.",
+          dependencies: ["EPIC-3", "EPIC-4", "EPIC-5"],
+          stories: [
+            { id: "PS-601", title: "Command Center Portal (/command) & Collector Lethality Scorecard", status: "todo", priority: "P0", points: 8, portal: "/command", acceptance_criteria: ["Full-screen map, closed-ICU strike-through, CCTV video CV trigger", "Shadow AI feed, WebSocket log, Collector Scorecard"] },
+            { id: "PS-602", title: "Offline-First 108 Crew PWA (/ambulance) with Serwist & Dexie.js", status: "todo", priority: "P0", points: 8, portal: "/ambulance", acceptance_criteria: ["Works in Airplane Mode with cached route & IndexedDB vitals queue", "Includes DeviceMotionEvent >4G demo tab & Clinical Override"] },
+            { id: "PS-603", title: "Hospital ER Desk (/hospital) — Pre-Arrival Alarm, 6h TTL, PM-RAHAT & QR", status: "todo", priority: "P0", points: 5, portal: "/hospital", acceptance_criteria: ["WebSocket Pre-Arrival Alarm + 4 giant shift toggles with TTL badge", "10s Auto-IVR modal, ₹1.5L PM-RAHAT Admit & Rah-Veer QR"] },
+            { id: "PS-604", title: "Police e-DAR Portal (/police) with 1-Click Verify & SLA Pills", status: "todo", priority: "P0", points: 5, portal: "/police", acceptance_criteria: ["Auto-filled e-DAR drafts, 1-Click Verify & 0h/12h/18h SLA pills", "TMS 2.0 10-day payout badge & offline PDF+QR"] },
+            { id: "PS-605", title: "Zero-Login Bystander Web SOS (/sos) & Live ETA Link", status: "todo", priority: "P0", points: 3, portal: "/sos", acceptance_criteria: ["Zero-login 1-tap GPS + injury tag crash report", "Live assigned ambulance ETA tracking link"] }
+          ]
+        },
+        {
+          id: "EPIC-7", title: "Transactional Outbox, Circuit Breaker & 18h e-DAR SLA Engine", day: "Day 6", priority: "P0",
+          layer: "Reliability & Govt Sync", owner: "Platform Reliability Eng",
+          summary: "Ensure zero dropped e-DAR/TMS claims when NIC portals fail via Transactional Outbox, DLQ, Circuit Breaker, signed offline PDF+QR, and 0h/12h/18h SLA escalation.",
+          dependencies: ["EPIC-2"],
+          stories: [
+            { id: "PS-701", title: "Transactional Outbox Table, Retry Worker & DLQ Inspector", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Atomic outbox_events write on ER admission", "APScheduler retry worker + DLQ visibility"] },
+            { id: "PS-702", title: "Circuit Breaker & Local Mock e-DAR / NHA TMS 2.0 + ABDM Server", status: "todo", priority: "P0", points: 3, portal: "/api/mock-govt", acceptance_criteria: ["Matches NIC e-DAR / ABDM HFR / TMS 2.0 schemas", "Circuit opens when Kill e-DAR Server switch is ON"] },
+            { id: "PS-703", title: "0h IIC -> 12h SDPO -> 18h SP SLA Escalation & 1000x Fast-Forward", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Escalates unverified e-DAR cases across 0h/12h/18h", "Includes 1000x demo timer & offline signed PDF+QR"] },
+            { id: "PS-704", title: "Monthly District Lethality Scorecard Aggregation API", status: "todo", priority: "P1", points: 3, portal: "/api/v1/police/scorecard", acceptance_criteria: ["District lethality, response SLA & closed-ICU flags with zero raw PII"] }
+          ]
+        },
+        {
+          id: "EPIC-8", title: "Chaos Mode Switchboard & 3-Minute Jury Demo Verification", day: "Day 7–8", priority: "P0",
+          layer: "Chaos & QA", owner: "Full Team",
+          summary: "Wire the 4-switch Chaos Mode Switchboard on /command, verify backend & frontend tests, and validate the 3-minute Chaos Mode jury walkthrough.",
+          dependencies: ["EPIC-6", "EPIC-7"],
+          stories: [
+            { id: "PS-801", title: "4-Switch Chaos Mode Switchboard & Telemetry Simulator Drawer", status: "todo", priority: "P0", points: 5, portal: "/command", acceptance_criteria: ["Switches: Kill 4G, Kill Voice AI, Close DHH Bhadrak ICU, Kill e-DAR", "Quick-fire MEMS, CCTV, 2G SMS & IoT buttons"] },
+            { id: "PS-802", title: "Backend Pytest Suite (FSM, PostGIS, SETNX, Scoring, Outbox, SMS)", status: "todo", priority: "P0", points: 5, portal: "apps/api/tests", acceptance_criteria: ["All unit & integration tests pass cleanly"] },
+            { id: "PS-803", title: "Frontend Typecheck, Serwist PWA Production Build & Runtime Audit", status: "todo", priority: "P0", points: 3, portal: "apps/web", acceptance_criteria: ["npm run typecheck && npm run build pass with 0 errors", "Offline PWA & IndexedDB sync verified"] },
+            { id: "PS-804", title: "3-Minute Chaos Mode End-to-End Walkthrough & Verification", status: "todo", priority: "P0", points: 3, portal: "All Portals", acceptance_criteria: ["Demo 1, Demo 2 & Demo 3 verified end-to-end in walkthrough.md"] }
+          ]
+        }
+      ]
+    };
+
+    let data = structuredClone(EMBEDDED_DATA);
+    let currentTab = 'epics';
+
+    function loadLocalOverrides() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        data.epics.forEach(epic => {
+          epic.stories.forEach(s => {
+            if (saved[s.id]) s.status = saved[s.id];
+          });
+        });
+      } catch {}
+    }
+
+    async function reloadFromRepo() {
+      try {
+        const res = await fetch('./docs/epics.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.epics) {
+          data = json;
+          loadLocalOverrides();
+          populateEpicFilter();
+          render();
+        }
+      } catch (e) {
+        loadLocalOverrides();
+        populateEpicFilter();
+        render();
+      }
+    }
+
+    function saveStoryStatus(storyId, status) {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      saved[storyId] = status;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      data.epics.forEach(e => e.stories.forEach(s => { if (s.id === storyId) s.status = status; }));
+      render();
+    }
+
+    function resetLocalChanges() {
+      localStorage.removeItem(STORAGE_KEY);
+      data = structuredClone(EMBEDDED_DATA);
+      reloadFromRepo();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'pranasetu-epics-export.json';
+      a.click();
+    }
+
+    function computeEpicStatus(epic) {
+      const total = epic.stories.length;
+      const done = epic.stories.filter(s => s.status === 'done').length;
+      const inProg = epic.stories.filter(s => s.status === 'in_progress').length;
+      if (done === total) return 'done';
+      if (done > 0 || inProg > 0) return 'in_progress';
+      return 'todo';
+    }
+
+    function populateEpicFilter() {
+      const sel = document.getElementById('epicFilter');
+      const current = sel.value || 'ALL';
+      sel.innerHTML = '<option value="ALL">All Epics</option>' +
+        data.epics.map(e => `<option value="${e.id}">${e.id}: ${e.title}</option>`).join('');
+      sel.value = current;
+    }
+
+    function setTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function getFilteredStories(epic) {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const statusF = document.getElementById('statusFilter').value;
+      return epic.stories.filter(s => {
+        if (statusF !== 'ALL' && s.status !== statusF) return false;
+        if (!q) return true;
+        return (
+          s.id.toLowerCase().includes(q) ||
+          s.title.toLowerCase().includes(q) ||
+          s.portal.toLowerCase().includes(q) ||
+          epic.title.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderKPIs() {
+      const allStories = data.epics.flatMap(e => e.stories);
+      const doneCount = allStories.filter(s => s.status === 'done').length;
+      const inProgCount = allStories.filter(s => s.status === 'in_progress').length;
+      const totalPts = allStories.reduce((acc, s) => acc + (s.points || 0), 0);
+      const donePts = allStories.filter(s => s.status === 'done').reduce((acc, s) => acc + (s.points || 0), 0);
+      const pct = allStories.length ? Math.round((doneCount / allStories.length) * 100) : 0;
+
+      document.getElementById('progress-text').textContent = `${pct}% (${doneCount} / ${allStories.length} stories · ${donePts}/${totalPts} pts)`;
+      document.getElementById('progress-fill').style.width = pct + '%';
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Total Epics</div><div class="kpi-val c-teal">${data.epics.length}</div><div class="kpi-sub">End-to-End Odisha Grid</div></div>
+        <div class="kpi"><div class="kpi-label">Total Stories</div><div class="kpi-val">${allStories.length}</div><div class="kpi-sub">${totalPts} Story Points</div></div>
+        <div class="kpi"><div class="kpi-label">Done</div><div class="kpi-val c-teal">${doneCount}</div><div class="kpi-sub">${pct}% Shipped</div></div>
+        <div class="kpi"><div class="kpi-label">In Progress</div><div class="kpi-val c-amber">${inProgCount}</div><div class="kpi-sub">Active Execution</div></div>
+        <div class="kpi"><div class="kpi-label">Odisha Target Impact</div><div class="kpi-val c-coral">52.1 &rarr; 36.7</div><div class="kpi-sub">~1,792 lives/yr potential</div></div>
+      `;
+    }
+
+    function renderEpicsView() {
+      const epicFilter = document.getElementById('epicFilter').value;
+      const epics = data.epics.filter(e => epicFilter === 'ALL' || e.id === epicFilter);
+      const html = epics.map(epic => {
+        const stories = getFilteredStories(epic);
+        if (!stories.length && document.getElementById('searchInput').value) return '';
+        const est = computeEpicStatus(epic);
+        const done = epic.stories.filter(s => s.status === 'done').length;
+        return `
+          <article class="epic-card">
+            <div class="epic-top">
+              <div>
+                <div class="epic-id">${epic.id} &bull; ${epic.day} &bull; ${epic.layer}</div>
+                <div class="epic-title">${epic.title}</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="pill ${epic.priority.toLowerCase()}">${epic.priority}</span>
+                <span class="pill ${est}">${est.replace('_', ' ')} (${done}/${epic.stories.length})</span>
+              </div>
+            </div>
+            <p class="epic-summary">${epic.summary}</p>
+            <div class="epic-meta">
+              <span>Owner: <strong>${epic.owner}</strong></span>
+              <span>&bull; Deps: <strong>${epic.dependencies.length ? epic.dependencies.join(', ') : 'None (Start First)'}</strong></span>
+            </div>
+            <div class="story-list">
+              ${stories.map(s => `
+                <div class="story-item">
+                  <div class="story-head">
+                    <div class="story-title">
+                      <span class="story-code">${s.id}</span>
+                      <span>${s.title}</span>
+                    </div>
+                    <select class="status-select" onchange="saveStoryStatus('${s.id}', this.value)">
+                      <option value="todo" ${s.status === 'todo' ? 'selected' : ''}>TO DO</option>
+                      <option value="in_progress" ${s.status === 'in_progress' ? 'selected' : ''}>IN PROGRESS</option>
+                      <option value="done" ${s.status === 'done' ? 'selected' : ''}>DONE</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;gap:8px;font-size:0.74rem;color:var(--muted);">
+                    <span>Target: <code>${s.portal}</code></span>
+                    <span>&bull; ${s.points} pts</span>
+                    <span>&bull; ${s.priority}</span>
+                  </div>
+                  <ul class="story-ac">${s.acceptance_criteria.map(ac => `<li>${ac}</li>`).join('')}</ul>
+                </div>
+              `).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+      return `<div class="epic-grid">${html || '<p>No matching stories found.</p>'}</div>`;
+    }
+
+    function renderKanbanView() {
+      const epicFilter = document.getElementById('epicFilter').value;
+      const stories = data.epics
+        .filter(e => epicFilter === 'ALL' || e.id === epicFilter)
+        .flatMap(e => getFilteredStories(e).map(s => ({ ...s, epicId: e.id, epicTitle: e.title })));
+
+      const cols = [
+        { key: 'todo', label: 'To Do', cls: 'c-blue' },
+        { key: 'in_progress', label: 'In Progress', cls: 'c-amber' },
+        { key: 'done', label: 'Done', cls: 'c-teal' }
+      ];
+
+      return `<div class="kanban">${cols.map(c => {
+        const items = stories.filter(s => s.status === c.key);
+        return `
+          <div class="col">
+            <div class="col-head"><span class="${c.cls}">${c.label}</span><span>${items.length}</span></div>
+            <div class="col-cards">
+              ${items.map(s => `
+                <div class="k-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="story-code">${s.id} &bull; ${s.epicId}</span>
+                    <span class="pill ${s.priority.toLowerCase()}">${s.priority}</span>
+                  </div>
+                  <div style="font-size:0.86rem;font-weight:700;">${s.title}</div>
+                  <div class="k-foot">
+                    <span>${s.portal} (${s.points}p)</span>
+                    <select class="status-select" onchange="saveStoryStatus('${s.id}', this.value)">
+                      <option value="todo" ${s.status === 'todo' ? 'selected' : ''}>TO DO</option>
+                      <option value="in_progress" ${s.status === 'in_progress' ? 'selected' : ''}>IN PROGRESS</option>
+                      <option value="done" ${s.status === 'done' ? 'selected' : ''}>DONE</option>
+                    </select>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+    }
+
+    function renderRoadmapView() {
+      const rows = [
+        { day: '14 Dec (Day 1)', epic: 'EPIC-1 & EPIC-2', focus: 'Epics Dashboard first + Docker PostGIS/Redis + 15 Odisha Hospitals + 25 Rakshaks + Monorepo' },
+        { day: '15 Dec (Day 2)', epic: 'EPIC-4 & EPIC-5', focus: 'Incident FSM, PostGIS 2km Rakshak query, Redis SETNX lock, 6h Hospital TTL, Deterministic Scoring' },
+        { day: '16 Dec (Day 3)', epic: 'EPIC-5 & EPIC-6', focus: 'Mappls Web Vector SDK + Route ETA + MapLibre/OSRM fallback + Serwist/Dexie Offline 108 PWA' },
+        { day: '17 Dec (Day 4)', epic: 'EPIC-3', focus: 'Phone MEMS >4G, CCTV CV trigger, 160B 2G SMS PS1 parser, Shadow Odia/Hindi Voice AI (0ms bypass)' },
+        { day: '18 Dec (Day 5)', epic: 'EPIC-4 & EPIC-6', focus: '/hospital ER Desk (Pre-Arrival Alarm, 4 toggles, 10s Auto-IVR modal, ₹25k Rah-Veer QR PDF) + WhatsApp/SMS' },
+        { day: '19 Dec (Day 6)', epic: 'EPIC-6 & EPIC-7', focus: '/police 1-Click e-DAR, Outbox + DLQ worker, 0h/12h/18h SLA escalation, offline PDF+QR, Collector Scorecard' },
+        { day: '20 Dec (Day 7)', epic: 'EPIC-8', focus: 'Chaos Mode Switchboard on /command, pytest suite, Next.js PWA build, Airplane Mode + Server-Down stress tests' },
+        { day: '21–22 Dec (Day 8)', epic: 'EPIC-8 Submit', focus: '3-minute Chaos Mode jury demo walkthrough, final verification & submission readiness' }
+      ];
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date / Day</th><th>Mapped Epics</th><th>Deliverables &amp; Execution Focus</th></tr></thead>
+            <tbody>${rows.map(r => `<tr><td><strong>${r.day}</strong></td><td><span class="pill in_progress">${r.epic}</span></td><td>${r.focus}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderMatrixView() {
+      const rows = [
+        { stage: 'Stage 1: Machine-First Inputs (0–15s)', epic: 'EPIC-3', primary: 'Phone MEMS >4G, CCTV/IEMS CV, i3MS Truck GPS', fallback: '2G 160-byte SMS PS1|..., Zero-Login /sos, Phase-2 IoT Stub' },
+        { stage: 'Stage 2: Shadow Voice AI (15–30s)', epic: 'EPIC-3 & EPIC-8', primary: 'Bhashini / Groq / Gemini Flash Odia/Hindi JSON Triage', fallback: 'Kill Voice AI switch -> 0ms bypass to Human 108 Queue' },
+        { stage: 'Stage 3A: Rakshak First-Aid (1–5m)', epic: 'EPIC-4', primary: 'PostGIS 2km + Redis SETNX Lock -> WhatsApp Ping', fallback: '30s 2G SMS/IVR + 45s 5km cascade (108 never waits)' },
+        { stage: 'Stage 3B: Smart Trauma Router (2–12m)', epic: 'EPIC-5 & EPIC-6', primary: 'Mappls Route ETA + 6h Redis TTL + Weighted Score', fallback: 'MapLibre/OSRM + Offline PWA Dexie + Close Bhadrak ICU -> 10s Auto-IVR -> Private ER' },
+        { stage: 'Stage 4: Zero-Wait ER & Rah-Veer (15–45m)', epic: 'EPIC-4 & EPIC-6', primary: 'WebSocket Pre-Arrival Alarm + ₹1.5L PM-RAHAT + QR', fallback: 'Offline PWA vitals queue syncs on reconnect + Instant Signed ₹25k PDF' },
+        { stage: 'Stage 5: Autonomous e-DAR & SLA (0h–Day 10)', epic: 'EPIC-7 & EPIC-8', primary: 'Transactional Outbox -> e-DAR 1-Click Verify -> TMS 2.0', fallback: 'Kill e-DAR Server -> Circuit Open -> Signed Offline PDF+QR + DLQ Auto-Sync' }
+      ];
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Golden-Hour Stage</th><th>Epic</th><th>Primary Path</th><th>Glasses Principle Fallback / Chaos Proof</th></tr></thead>
+            <tbody>${rows.map(r => `<tr><td><strong>${r.stage}</strong></td><td><span class="pill done">${r.epic}</span></td><td>${r.primary}</td><td>${r.fallback}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderKPIs();
+      const root = document.getElementById('view-root');
+      if (currentTab === 'epics') root.innerHTML = renderEpicsView();
+      else if (currentTab === 'kanban') root.innerHTML = renderKanbanView();
+      else if (currentTab === 'roadmap') root.innerHTML = renderRoadmapView();
+      else root.innerHTML = renderMatrixView();
+    }
+
+    reloadFromRepo();
+  </script>
+</body>
+</html>
