@@ -107,7 +107,11 @@ export default function AmbulancePwaPage() {
         });
       }
     } catch {
-      const cached = await offlineDb.cachedIncidents.orderBy("updated_at").reverse().toArray();
+      const cached = await offlineDb.cachedIncidents.toArray();
+      // Cache writes refresh older cases too. Preserve dispatch order across offline reloads.
+      cached.sort((a, b) =>
+        (b.snapshot?.created_at ? Date.parse(b.snapshot.created_at) : b.updated_at) -
+        (a.snapshot?.created_at ? Date.parse(a.snapshot.created_at) : a.updated_at));
       if (cached.length) {
         setIncidents(
           cached.filter(c => c.snapshot?.ambulance?.id === readSession()?.unit_id).map((c) => (c.snapshot || {

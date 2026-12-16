@@ -50,6 +50,7 @@ test("SOS → offline crew → signed handover → outage → police → recover
   await crew.context.setOffline(true);
   await crew.page.reload({waitUntil:"domcontentloaded"});
   await expect(crew.page.getByText("AIRPLANE / DEAD-ZONE MODE — OFFLINE INDEXEDDB ACTIVE")).toBeVisible();
+  await expect(crew.page.getByText(result.case_code,{exact:true})).toBeVisible();
   await crew.page.getByRole("button",{name:"QUEUE VITALS OFFLINE (DEXIE.JS)"}).click();
   await expect(crew.page.getByText("Queued Sync: 1")).toBeVisible();
   await crew.page.screenshot({path:"test-results/ambulance-offline.png",fullPage:true});
@@ -70,15 +71,16 @@ test("SOS → offline crew → signed handover → outage → police → recover
 
   const police=await rolePage(browser,await session(request,"POLICE"));
   await police.page.goto("/police");
-  await expect(police.page.getByText(new RegExp(result.case_code))).toBeVisible();
-  await police.page.getByRole("button",{name:/Fast-Forward \+12h/}).first().click();
-  await expect(police.page.getByText(/SDPO_12H/).first()).toBeVisible();
-  await police.page.getByRole("button",{name:/\+6h Escalate SP/}).first().click();
-  await expect(police.page.getByText(/SP_18H/).first()).toBeVisible();
-  await police.page.getByRole("button",{name:/1-CLICK VERIFY e-DAR/}).first().click();
-  await expect(police.page.getByText(/TMS mock: QUEUED/).first()).toBeVisible();
+  const policeCase=police.page.locator("article").filter({hasText:result.case_code});
+  await expect(policeCase).toBeVisible();
+  await policeCase.getByRole("button",{name:/Fast-Forward \+12h/}).first().click();
+  await expect(policeCase.getByText(/SDPO_12H/).first()).toBeVisible();
+  await policeCase.getByRole("button",{name:/\+6h Escalate SP/}).first().click();
+  await expect(policeCase.getByText(/SP_18H/).first()).toBeVisible();
+  await policeCase.getByRole("button",{name:/1-CLICK VERIFY e-DAR/}).first().click();
+  await expect(policeCase.getByText(/TMS mock: QUEUED/).first()).toBeVisible();
   await request.post(`${API}/api/v1/chaos`,{headers,data:{switch:"kill_edar_server",enabled:false}});
-  await expect(police.page.getByText(/TMS mock: LOCKED_10_DAY/).first()).toBeVisible({timeout:25000});
+  await expect(policeCase.getByText(/TMS mock: LOCKED_10_DAY/).first()).toBeVisible({timeout:25000});
   const latest=await (await request.get(`${API}/api/v1/incidents/${result.incident_id}`,{headers})).json();
   expect(latest.timeline.some((e:{message:string})=>e.message.includes("vitals synced"))).toBeTruthy();
   expect(latest.rah_veer_receipts).toHaveLength(1);
@@ -118,7 +120,7 @@ test("MEMS cancellation, offline sensor replay and video frame trigger",async({p
     const stream=canvas.captureStream(10);const recorder=new MediaRecorder(stream,{mimeType:"video/webm"});const chunks:Blob[]=[];
     recorder.ondataavailable=e=>chunks.push(e.data);
     const done=new Promise<number[]>(resolve=>{recorder.onstop=async()=>resolve(Array.from(new Uint8Array(await new Blob(chunks,{type:"video/webm"}).arrayBuffer())));});
-    recorder.start();let i=0;const interval=setInterval(()=>{ctx.fillStyle=(i++%2)?"white":"black";ctx.fillRect(0,0,320,180);},100);
+    recorder.start();let i=0;const interval=setInterval(()=>{ctx.fillStyle=(i++%2)?"white":"black";ctx.fillRect(0,0,320,180);},200);
     await new Promise(r=>setTimeout(r,4000));clearInterval(interval);recorder.stop();stream.getTracks().forEach(t=>t.stop());return done;
   });
   await page.getByLabel("CCTV clip").setInputFiles({name:"synthetic-frame-test.webm",mimeType:"video/webm",buffer:Buffer.from(bytes)});

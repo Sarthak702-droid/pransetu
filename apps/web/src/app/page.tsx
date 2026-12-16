@@ -43,8 +43,8 @@ export default function Console() {
     setBusy(true);setHandover("");
     try {
       const session=await apiFetch<{access_token:string}>("/api/v1/auth/demo-session",{method:"POST",body:JSON.stringify({role:"HOSPITAL_ER",pin,facility_id:active.hospital.id})});
-      const result=await apiFetch<{edar_id:string}>(`/api/v1/incidents/${active.id}/handover`,{method:"POST",headers:{Authorization:`Bearer ${session.access_token}`}});
-      setHandover(`ER handover recorded. e-DAR draft ${result.edar_id || "already created"}. Government sync is sandbox simulated.`);setPin("");await refresh();
+      const result=await apiFetch<{edar_id:string;outbox?:{deferred:number}}>(`/api/v1/incidents/${active.id}/handover`,{method:"POST",headers:{Authorization:`Bearer ${session.access_token}`}});
+      setHandover(`ER handover recorded. e-DAR draft ${result.edar_id || "already created"}. ${result.outbox?.deferred ? "Government mock unavailable. Draft queued for retry." : "Government sync is sandbox simulated."}`);setPin("");await refresh();
     }catch(e){setHandover(e instanceof Error?e.message:"Handover failed");}finally{setBusy(false);}
   }
   return <main className="mx-auto max-w-[1600px] space-y-5 p-5">

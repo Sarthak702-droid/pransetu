@@ -152,6 +152,7 @@ export function PranaMap({
 
   if (offlineMode) {
     const target = activeIncident || incidents[0];
+    const estimated = target?.route_source?.includes("ESTIMATE");
     const coords = target?.route_polyline || [];
     const xs = coords.map(p=>p[0]), ys = coords.map(p=>p[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -165,7 +166,7 @@ export function PranaMap({
       >
         <div className="flex items-center justify-between">
           <span className="rounded-full bg-[#F5A623]/20 px-3 py-1 text-xs font-extrabold text-[#F5A623]">
-            OFFLINE · Saved route geometry
+            {estimated ? "Offline · Straight-line estimate" : "Offline · Saved route geometry"}
           </span>
           <span className="font-mono text-xs text-[#00D4B6]">No live traffic while offline</span>
         </div>
@@ -181,7 +182,7 @@ export function PranaMap({
 
         <div className="grid grid-cols-3 gap-3 text-xs">
           <div className="rounded-lg border border-[#233354] bg-[#111B2E] p-2.5">
-            <div className="text-slate-400">Cached ETA</div>
+            <div className="text-slate-400">{estimated ? "Estimated travel time" : "Cached ETA"}</div>
             <div className="text-base font-extrabold text-[#F5A623]">
               {target?.route_eta_min || "—"} min
             </div>
