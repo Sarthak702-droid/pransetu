@@ -28,6 +28,7 @@ def parse_sms_packet(body: str) -> ParsedSmsPacket:
     or the PRD reference sample checksum 'A7F2'.
     """
     raw = body.strip()
+    if len(raw.encode("utf-8")) > 160: raise ValueError("SMS exceeds 160-byte packet limit")
     parts = raw.split("|")
     if len(parts) != 5:
         raise ValueError("Invalid PS1 SMS packet format; expected 5 pipe-delimited fields")
@@ -37,7 +38,10 @@ def parse_sms_packet(body: str) -> ParsedSmsPacket:
     lat_str, lng_str = coords.split(",")
     lat = float(lat_str)
     lng = float(lng_str)
-    victim_count = max(1, int(victims_str))
+    if not math.isfinite(lat) or not math.isfinite(lng) or not -90 <= lat <= 90 or not -180 <= lng <= 180:
+        raise ValueError("Invalid GPS coordinates")
+    victim_count = int(victims_str)
+    if not 1 <= victim_count <= 100: raise ValueError("Victim count must be between 1 and 100")
     trauma_norm = trauma.strip().upper()
     if trauma_norm not in {"HEAD", "BLEEDING", "POLYTRAUMA", "GENERAL"}:
         trauma_norm = "GENERAL"

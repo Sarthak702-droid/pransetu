@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +20,9 @@ async def get_live_hospital_capability(
     key = f"hosp:status:{hospital.id}"
     cached = await store.get_json(key)
     ttl_sec = await store.ttl(key)
-    ttl_valid = cached is not None and ttl_sec > 0
+    approval = await store.get_json(f"hospital:approval:{hospital.id}")
+    approved = approval is None or approval.get("approved", True)
+    ttl_valid = cached is not None and ttl_sec > 0 and approved
 
     ct = bool(cached.get("ct_scan_active", hospital.ct_scan_active)) if cached else hospital.ct_scan_active
     blood = bool(cached.get("blood_bank_active", hospital.blood_bank_active)) if cached else hospital.blood_bank_active
@@ -41,6 +44,7 @@ async def get_live_hospital_capability(
         "lng": hospital.lng,
         "mappls_eloc": hospital.mappls_eloc,
         "phone": hospital.phone,
+        "approved": approved,
         "ttl_valid": ttl_valid,
         "ttl_remaining_sec": max(0, ttl_sec),
         "ct_scan_active": ct,
@@ -91,9 +95,9 @@ async def select_best_hospital(
     scored: list[dict[str, Any]] = []
     auto_ivr_triggered = False
 
-    for h in candidates:
+    routes = await asyncio.gather(*(compute_route_eta(crash_lat, crash_lng, h.lat, h.lng, store) for h in candidates))
+    for h, route in zip(candidates, routes):
         cap = await get_live_hospital_capability(h, store)
-        route = await compute_route_eta(crash_lat, crash_lng, h.lat, h.lng, store)
         eta_min = route["eta_min"]
 
         reasons: list[str] = []
@@ -128,20 +132,44 @@ async def select_best_hospital(
         )
         scored.append({**cap, **route, "capability_match": round(cap_match, 2), "score": score})
 
-    # If all top candidates failed strict gate, fall back via Auto-IVR to highest-tier nearby hospital
-    if not scored and candidates:
-        auto_ivr_triggered = True
-        fallback_h = candidates[0]
-        cap = await get_live_hospital_capability(fallback_h, store)
-        route = await compute_route_eta(crash_lat, crash_lng, fallback_h.lat, fallback_h.lng, store)
-        scored.append({**cap, **route, "capability_match": 0.5, "score": 0.25, "auto_ivr_fallback": True})
-
+    # A stale/closed facility is never silently promoted to ready.
+    # The ER must explicitly confirm capabilities through the IVR simulation.
     scored.sort(key=lambda x: x["score"], reverse=True)
-    selected = scored[0]
+    selected = scored[0] if scored else None
 
     return {
         "selected": selected,
+        "status": "READY" if selected else "NO_SAFE_HOSPITAL_ESCALATE",
         "ranked_candidates": scored,
         "rejected": rejected,
         "auto_ivr_triggered": auto_ivr_triggered,
     }
+
+
+async def tick_hospital_truth(db: AsyncSession, store: RedisStore = redis_store):
+    """Decay is operational: active routes are reconsidered after TTL expiry, not only on a click."""
+    from app.db.models import Incident
+    from app.core.fsm import transition_incident
+    from app.core.ws import ws_manager
+    incidents = (await db.execute(select(Incident).where(Incident.pm_rahat_admitted.is_(False),Incident.locked_hospital_id.is_not(None)))).scalars().all()
+    for inc in incidents:
+        hospital = await db.get(Hospital,inc.locked_hospital_id)
+        if not hospital: continue
+        cap = await get_live_hospital_capability(hospital,store)
+        severe = inc.trauma_type in {"HEAD","POLYTRAUMA"} or inc.gcs_score<8
+        if cap["ttl_valid"] and (not severe or (cap["ct_scan_active"] and cap["anesthetist_on_duty"] and cap["icu_beds_available"]>0)): continue
+        result = await select_best_hospital(db,inc.lat,inc.lng,inc.trauma_type,inc.gcs_score,store)
+        selected = result["selected"]
+        if selected:
+            inc.locked_hospital_id=selected["hospital_id"]
+            inc.route_eta_min,inc.route_source,inc.route_polyline=selected["eta_min"],selected["source"],selected["polyline"]
+            message=f"Readiness expired at {hospital.name}; rerouted to verified {selected['name']}"
+            await ws_manager.broadcast("ER_PRE_ARRIVAL_ALARM",{"incident_id":inc.id,"case_code":inc.case_code,"hospital_id":inc.locked_hospital_id,"hospital_name":selected["name"],"eta_min":inc.route_eta_min,"trauma_type":inc.trauma_type,"auto_ivr_triggered":True})
+        else:
+            inc.locked_hospital_id=None
+            inc.route_eta_min,inc.route_polyline=0,[]
+            message=f"Readiness expired at {hospital.name}; no verified ER, explicit Auto-IVR required"
+            await ws_manager.broadcast("AUTO_IVR_REQUIRED",{"incident_id":inc.id,"candidates":[r["hospital_id"] for r in result["rejected"]]})
+        inc.routing_notes=list(inc.routing_notes or [])+[message]
+        await transition_incident(db,inc,inc.state,actor="HOSPITAL_TRUTH_TTL",message=message,force=True)
+    await db.commit()

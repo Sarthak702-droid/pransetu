@@ -20,7 +20,8 @@ def _nearest_available_ambulance(
 ) -> AmbulanceUnit | None:
     if not ambulances:
         return None
-    avail = [a for a in ambulances if a.status == "AVAILABLE"] or ambulances
+    avail = [a for a in ambulances if a.status == "AVAILABLE"]
+    if not avail: return None
     avail.sort(key=lambda a: math.hypot(a.lat - lat, a.lng - lng))
     return avail[0]
 
@@ -60,7 +61,7 @@ async def orchestrate_new_crash(
         district=district,
         lat=lat,
         lng=lng,
-        mappls_eloc=mappls_eloc or "BHD-NH16",
+        mappls_eloc=mappls_eloc,
         g_force=g_force,
         confidence=confidence,
         trauma_type=trauma_type,
@@ -82,71 +83,66 @@ async def orchestrate_new_crash(
         meta={"g_force": g_force, "voice_ai_bypassed": voice_ai_bypassed},
     )
 
-    # Stage 3A: Parallel Zero-App Rakshak Activation
-    rakshak_result = await dispatch_rakshaks(
-        db,
-        incident_id=incident.id,
-        case_code=incident.case_code,
-        lat=lat,
-        lng=lng,
-        radius_m=2000,
-        store=store,
-    )
-    await transition_incident(
-        db,
-        incident,
-        "RAKSHAK_PINGED",
-        actor="RAKSHAK_DISPATCHER",
-        message=f"Pinged {len(rakshak_result['pings'])} Rakshak volunteers within {rakshak_result['radius_m']}m",
-        meta={"pings": [p["full_name"] for p in rakshak_result["pings"]]},
-    )
-
-    # Stage 3B: 108 Ambulance + Capability-Matched Hospital Routing
-    ambs = list((await db.execute(select(AmbulanceUnit))).scalars().all())
+    # Reserve the unit before network operations. SKIP LOCKED prevents two simultaneous
+    # incidents from dispatching the same crew. Never reuse an occupied ambulance.
+    dy, dx = AmbulanceUnit.lat - lat, AmbulanceUnit.lng - lng
+    ambs = list((await db.execute(select(AmbulanceUnit).where(AmbulanceUnit.status == "AVAILABLE").order_by(dy*dy+dx*dx).limit(1).with_for_update(skip_locked=True))).scalars().all())
     amb = _nearest_available_ambulance(ambs, lat, lng)
     if amb:
         amb.status = "ENROUTE"
         amb.active_incident_id = incident.id
         incident.assigned_ambulance_id = amb.id
-        await transition_incident(
-            db,
-            incident,
-            "AMBULANCE_ENROUTE",
-            actor=amb.call_sign,
-            message=f"108 Unit {amb.call_sign} dispatched automatically (0ms wait)",
-        )
+        await transition_incident(db, incident, "AMBULANCE_ENROUTE", actor=amb.call_sign,
+                                  message=f"108 Unit {amb.call_sign} dispatched; shadow AI and volunteer responses never block dispatch", force=True)
+    else:
+        await transition_incident(db, incident, incident.state, actor="DISPATCHER",
+                                  message="No available 108 unit: dispatcher intervention required", force=True)
+    await db.commit()
+    await ws_manager.broadcast("HUMAN_108_QUEUE", {"incident_id": incident.id, "case_code": case_code, "ambulance": amb.call_sign if amb else None})
+
+    rakshak_result = await dispatch_rakshaks(db, incident_id=incident.id, case_code=case_code,
+                                           lat=lat, lng=lng, radius_m=2000, store=store)
+    await transition_incident(db, incident, incident.state, actor="RAKSHAK_DISPATCHER",
+                             message=f"Pinged {len(rakshak_result['pings'])} nearby Rakshaks; fallback at 30s, cascade at 45s", force=True)
 
     routing = await select_best_hospital(
         db, crash_lat=lat, crash_lng=lng, trauma_type=trauma_type, gcs_score=gcs_score, store=store
     )
     selected = routing["selected"]
-    incident.locked_hospital_id = selected["hospital_id"]
-    incident.route_eta_min = selected["eta_min"]
-    incident.route_source = selected["source"]
-    incident.route_polyline = selected["polyline"]
+    if selected:
+        incident.locked_hospital_id = selected["hospital_id"]
+        incident.route_eta_min = selected["eta_min"]
+        incident.route_source = selected["source"]
+        incident.route_polyline = selected["polyline"]
 
-    notes = []
-    for rej in routing["rejected"]:
-        notes.append(f"REJECTED {rej['name']}: {', '.join(rej['rejected_reasons'])}")
-    if routing["auto_ivr_triggered"]:
-        notes.append(f"10s Auto-IVR Confirmed Ready: {selected['name']}")
-    notes.append(
-        f"LOCKED {selected['name']} | Score={selected['score']} | ETA={selected['eta_min']}m via {selected['source']}"
-    )
-    incident.routing_notes = notes
+        notes = []
+        for rej in routing["rejected"]:
+            notes.append(f"REJECTED {rej['name']}: {', '.join(rej['rejected_reasons'])}")
+        if routing["auto_ivr_triggered"]:
+            notes.append(f"Auto-IVR confirmation requested; verified alternative: {selected['name']}")
+        notes.append(
+            f"LOCKED {selected['name']} | Score={selected['score']} | ETA={selected['eta_min']}m via {selected['source']}"
+        )
+        incident.routing_notes = notes
 
-    await transition_incident(
-        db,
-        incident,
-        "ER_LOCKED",
-        actor="TRAUMA_ROUTER",
-        message=f"Locked {selected['name']} (ETA {selected['eta_min']} min via {selected['source']})",
-        meta={
-            "hospital_id": selected["hospital_id"],
-            "auto_ivr_triggered": routing["auto_ivr_triggered"],
-            "rejected": [r["name"] for r in routing["rejected"]],
-        },
-    )
+        await transition_incident(
+            db,
+            incident,
+            "ER_LOCKED",
+            actor="TRAUMA_ROUTER",
+            message=f"Locked {selected['name']} (ETA {selected['eta_min']} min via {selected['source']})",
+            meta={
+                "hospital_id": selected["hospital_id"],
+                "auto_ivr_triggered": routing["auto_ivr_triggered"],
+                "rejected": [r["name"] for r in routing["rejected"]],
+            },
+        )
+
+    else:
+        incident.routing_notes = [f"REJECTED {r['name']}: {', '.join(r['rejected_reasons'])}" for r in routing["rejected"]] + ["No verified trauma ER. Awaiting explicit Auto-IVR confirmation; dispatcher alerted."]
+        await transition_incident(db, incident, incident.state, actor="TRAUMA_ROUTER",
+                                  message="No verified ER: Auto-IVR requested, do not treat a closed/stale hospital as ready", force=True)
+        await ws_manager.broadcast("AUTO_IVR_REQUIRED", {"incident_id": incident.id, "candidates": [r["hospital_id"] for r in routing["rejected"]]})
 
     await db.commit()
     await db.refresh(incident)
@@ -168,7 +164,8 @@ async def orchestrate_new_crash(
         "voice_ai_bypassed": voice_ai_bypassed,
     }
     await ws_manager.broadcast("INCIDENT_ORCHESTRATED", payload)
-    await ws_manager.broadcast(
+    if selected:
+        await ws_manager.broadcast(
         "ER_PRE_ARRIVAL_ALARM",
         {
             "incident_id": incident.id,

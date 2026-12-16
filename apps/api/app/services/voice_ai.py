@@ -61,6 +61,9 @@ async def analyze_voice_shadow(
             "(Bhadrak NH-16 Charampa truck collision, 2 critical victims, severe head injury!)"
         )
 
+    if not transcript_hint and not (audio_bytes and settings.groq_api_key):
+        transcript = "[Audio transcription unavailable: human dispatcher review required]"
+
     # Real Gemini Flash JSON extraction if key provided
     if settings.gemini_api_key:
         try:
@@ -81,6 +84,14 @@ async def analyze_voice_shadow(
                 if resp.status_code == 200:
                     text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
                     parsed = json.loads(text)
+                    from pydantic import BaseModel, Field
+                    from typing import Literal
+                    class Triage(BaseModel):
+                        is_genuine_emergency: bool
+                        trauma_type: Literal["HEAD", "BLEEDING", "POLYTRAUMA", "GENERAL"]
+                        victim_count: int = Field(ge=1, le=100)
+                        landmark: str
+                    parsed = Triage.model_validate(parsed).model_dump()
                     return {
                         "bypassed": False,
                         "latency_ms": round((time.perf_counter() - t0) * 1000, 1),

@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+:root {
+  --ps-navy: #0b1221;
+  --ps-surface: #111b2e;
+  --ps-elevated: #17233b;
+  --ps-border: #233354;
+  --ps-amber: #f5a623;
+  --ps-teal: #00d4b6;
+  --ps-coral: #ff4d4f;
+}
+
+body {
+  background-color: var(--ps-navy);
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+button, a, input, select, textarea { touch-action: manipulation; }
+:focus-visible { outline: 2px solid #F5A623; outline-offset: 3px; }
+button:disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

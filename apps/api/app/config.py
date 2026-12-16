@@ -10,6 +10,12 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    demo_mode: bool = True
+    demo_access_pin: str = "1080"
+    web_origin: str = "http://localhost:3000"
+    govt_mock_url: str = ""
+    mappls_static_key: str = ""
+
     app_name: str = "PranaSetu Odisha Grid API"
     database_url: str = "postgresql+asyncpg://pranasetu:pranasetu_secret@localhost:5435/pranasetu"
     redis_url: str = "redis://localhost:6385/0"

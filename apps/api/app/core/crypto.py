@@ -58,8 +58,8 @@ def generate_rah_veer_pdf_bytes(
     pdf.setFont("Helvetica-Bold", 20)
     pdf.drawString(42, height - 52, "PRANASETU — ODISHA GOLDEN HOUR GRID")
     pdf.setFillColorRGB(0.961, 0.651, 0.137)
-    pdf.setFont("Helvetica-Bold", 12)
-    pdf.drawString(42, height - 76, "OFFICIAL RAH-VEER (GOOD SAMARITAN) ₹25,000 REWARD RECEIPT")
+    pdf.setFont("Helvetica-Bold", 10)
+    pdf.drawString(42, height - 76, "PROTOTYPE / ELIGIBILITY SUPPORT RECEIPT (NON-OFFICIAL)")
 
     pdf.setFillColorRGB(0.06, 0.09, 0.16)
     pdf.setFont("Helvetica-Bold", 13)
@@ -71,7 +71,7 @@ def generate_rah_veer_pdf_bytes(
         f"Verified Responder / Good Samaritan: {responder_name}",
         f"Registered Mobile: {responder_phone}",
         f"Receiving Trauma Hospital: {hospital_name}",
-        "Statutory Reward Eligible: INR 25,000 (MoRTH Rah-Veer Scheme + Good Samaritan Immunity)",
+        "Demo claim amount: INR 25,000; subject to government verification and approval",
         f"Issued At (UTC): {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
         f"HMAC-SHA256 Proof: {signature[:48]}...",
     ]
@@ -92,7 +92,7 @@ def generate_rah_veer_pdf_bytes(
     pdf.drawString(
         42,
         64,
-        "Protected under Section 134A Motor Vehicles Act (Good Samaritan Legal Immunity). Offline-verifiable cryptographic receipt.",
+        "PranaSetu sandbox proof. Not a government-issued certificate or payment guarantee.",
     )
     pdf.showPage()
     pdf.save()

@@ -21,7 +21,7 @@
       "priority": "P0",
       "layer": "Governance & Planning",
       "owner": "Lead Architect",
-      "status": "in_progress",
+      "status": "done",
       "summary": "Break down the PranaSetu PRD & Master Blueprint into actionable Epics, Stories, Acceptance Criteria, and Dependencies, and expose them on an interactive tracking dashboard before writing product code.",
       "prd_refs": ["Section 10: 8-Day Roadmap"],
       "dependencies": [],
@@ -54,7 +54,7 @@
         {
           "id": "PS-103",
           "title": "Live /epics Route in Next.js App",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "/epics",
@@ -72,7 +72,7 @@
       "priority": "P0",
       "layer": "Infra & Data Layer",
       "owner": "Backend & Infra",
-      "status": "todo",
+      "status": "done",
       "summary": "Stand up the monorepo (Next.js 15 + FastAPI), Docker Compose (PostgreSQL 16 + PostGIS + Redis 7), sovereign RBAC/Zero-Login auth layer, and real Odisha seed coordinates.",
       "prd_refs": ["Section 6: Tech Stack", "Section 7: 3-Tier Admin & RBAC", "Section 10: Day 1"],
       "dependencies": ["EPIC-1"],
@@ -80,7 +80,7 @@
         {
           "id": "PS-201",
           "title": "Docker Compose (PostGIS 16 + Redis 7) & Monorepo Config",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "Infra",
@@ -92,7 +92,7 @@
         {
           "id": "PS-202",
           "title": "PostgreSQL + PostGIS Sovereign Schema & Incident FSM",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "apps/api",
@@ -104,7 +104,7 @@
         {
           "id": "PS-203",
           "title": "Seed 15 Odisha Hospitals, 25 Rakshaks & 6 Ambulances",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "apps/api",
@@ -116,7 +116,7 @@
         {
           "id": "PS-204",
           "title": "3-Tier Sovereign RBAC, Device PIN & Zero-Login Token Auth",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "apps/api",
@@ -134,7 +134,7 @@
       "priority": "P0",
       "layer": "Backend Intake",
       "owner": "AI & Intake Eng",
-      "status": "todo",
+      "status": "done",
       "summary": "Ingest crashes without waiting for human calls via unified Sensor JSON, 160-byte 2G SMS packets, Phase-2 IoT webhook stub, and non-blocking Odia/Hindi Shadow Voice AI with 0ms human bypass.",
       "prd_refs": ["Section 4: Stage 1–2", "Section 8: Input Contracts"],
       "dependencies": ["EPIC-2"],
@@ -142,7 +142,7 @@
         {
           "id": "PS-301",
           "title": "Unified Sensor Intake (PHONE_MEMS, CCTV_IEMS, I3MS_TRUCK, LORA_SOS)",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "/api/v1/intake/sensor",
@@ -154,7 +154,7 @@
         {
           "id": "PS-302",
           "title": "160-Byte Offline 2G SMS Packet Parser (PS1|lat,lng|HEAD|2|CRC16)",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "/api/v1/intake/sms-webhook",
@@ -166,7 +166,7 @@
         {
           "id": "PS-303",
           "title": "Non-Blocking Shadow Odia/Hindi Voice AI (Bhashini/Groq/Gemini)",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "/api/v1/intake/voice",
@@ -178,7 +178,7 @@
         {
           "id": "PS-304",
           "title": "Phase-2 LoRaWAN / i3MS Hardware Ingestion Webhook Stub",
-          "status": "todo",
+          "status": "done",
           "priority": "P1",
           "points": 2,
           "portal": "/api/v1/iot/webhook",
@@ -195,7 +195,7 @@
       "priority": "P0",
       "layer": "First-Aid & Community",
       "owner": "Backend & Volunteer UX",
-      "status": "todo",
+      "status": "done",
       "summary": "Activate nearby trained Rakshak volunteers within 2km using PostGIS and Redis SETNX locks, escalate to SMS/IVR at 30s and 5km at 45s, and issue signed ₹25,000 Rah-Veer QR PDF receipts.",
       "prd_refs": ["Section 4: Stage 3A & 4", "Blueprint Section 11.2"],
       "dependencies": ["EPIC-2"],
@@ -203,7 +203,7 @@
         {
           "id": "PS-401",
           "title": "PostGIS 2km Search + 45s 5km Cascade + Redis SETNX Lock",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "apps/api",
@@ -215,7 +215,7 @@
         {
           "id": "PS-402",
           "title": "WhatsApp / 2G SMS Dispatch Adapter & 30s Fallback Simulator",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "apps/api",
@@ -227,7 +227,7 @@
         {
           "id": "PS-403",
           "title": "Zero-Login Volunteer Link (/rakshak/[token]) with Audio First-Aid",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "/rakshak/[token]",
@@ -239,7 +239,7 @@
         {
           "id": "PS-404",
           "title": "Signed QR & PDF ₹25,000 Rah-Veer Certificate Generator",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "/api/v1/incidents/{id}/rah-veer",
@@ -257,7 +257,7 @@
       "priority": "P0",
       "layer": "Geospatial & Clinical Routing",
       "owner": "Routing & Clinical Eng",
-      "status": "todo",
+      "status": "done",
       "summary": "Implement the 3-Layer Hospital Truth Engine (6h Redis TTL + 108 crew arrival rating + 10s Auto-IVR) and deterministic weighted trauma scoring powered by Mappls Route ETA with MapLibre/OSRM fallback.",
       "prd_refs": ["Section 3.2", "Section 6", "Section 8: Scoring Output"],
       "dependencies": ["EPIC-2"],
@@ -265,7 +265,7 @@
         {
           "id": "PS-501",
           "title": "Mappls OAuth2 ETA + Mappls Pin (eLoc) Client with OSRM Fallback",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "apps/api",
@@ -277,7 +277,7 @@
         {
           "id": "PS-502",
           "title": "6-Hour Redis TTL Hospital Truth Store & Passive 108 Rating",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "apps/api",
@@ -289,7 +289,7 @@
         {
           "id": "PS-503",
           "title": "Hard Clinical Gate, 10s Auto-IVR Fallback & Weighted Scoring Engine",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "apps/api",
@@ -301,7 +301,7 @@
         {
           "id": "PS-504",
           "title": "Unified PranaMap Component (Mappls Vector SDK + MapLibre + Offline HUD)",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "apps/web",
@@ -319,7 +319,7 @@
       "priority": "P0",
       "layer": "Frontend Portals",
       "owner": "Frontend & PWA Eng",
-      "status": "todo",
+      "status": "done",
       "summary": "Build the 4 operational Next.js 15 screens (/command, /ambulance PWA, /hospital, /police) plus Zero-Login /sos bystander page in the high-contrast emergency command aesthetic.",
       "prd_refs": ["Section 9: UI/UX Design System", "Blueprint Section 10"],
       "dependencies": ["EPIC-3", "EPIC-4", "EPIC-5"],
@@ -327,7 +327,7 @@
         {
           "id": "PS-601",
           "title": "Command Center Portal (/command) & Collector Lethality Scorecard",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 8,
           "portal": "/command",
@@ -339,7 +339,7 @@
         {
           "id": "PS-602",
           "title": "Offline-First 108 Crew PWA (/ambulance) with Serwist & Dexie.js",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 8,
           "portal": "/ambulance",
@@ -351,7 +351,7 @@
         {
           "id": "PS-603",
           "title": "Hospital ER Desk (/hospital) — Pre-Arrival Alarm, 6h TTL, PM-RAHAT & QR",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "/hospital",
@@ -363,7 +363,7 @@
         {
           "id": "PS-604",
           "title": "Police e-DAR Portal (/police) with 1-Click Verify & SLA Pills",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "/police",
@@ -375,7 +375,7 @@
         {
           "id": "PS-605",
           "title": "Zero-Login Bystander Web SOS (/sos) & Live ETA Link",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "/sos",
@@ -393,7 +393,7 @@
       "priority": "P0",
       "layer": "Reliability & Govt Sync",
       "owner": "Platform Reliability Eng",
-      "status": "todo",
+      "status": "done",
       "summary": "Guarantee zero lost e-DAR/PM-RAHAT records during government portal downtime via Transactional Outbox, DLQ, Circuit Breaker, signed offline PDF+QR fallback, and 0h/12h/18h SLA escalation.",
       "prd_refs": ["Section 3.4", "Section 4: Stage 5", "Blueprint Section 11.4"],
       "dependencies": ["EPIC-2"],
@@ -401,7 +401,7 @@
         {
           "id": "PS-701",
           "title": "Transactional Outbox Table, Retry Worker & DLQ Inspector",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "apps/api",
@@ -413,7 +413,7 @@
         {
           "id": "PS-702",
           "title": "Circuit Breaker & Local Mock e-DAR / NHA TMS 2.0 + ABDM Server",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "/api/mock-govt",
@@ -425,7 +425,7 @@
         {
           "id": "PS-703",
           "title": "0h IIC -> 12h SDPO -> 18h SP SLA Escalation & 1000x Fast-Forward",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "apps/api",
@@ -437,7 +437,7 @@
         {
           "id": "PS-704",
           "title": "Monthly District Lethality Scorecard Aggregation API",
-          "status": "todo",
+          "status": "done",
           "priority": "P1",
           "points": 3,
           "portal": "/api/v1/police/scorecard",
@@ -454,7 +454,7 @@
       "priority": "P0",
       "layer": "Chaos & QA",
       "owner": "Full Team",
-      "status": "todo",
+      "status": "done",
       "summary": "Wire the 4-switch Chaos Mode Switchboard on /command, verify every fallback path with automated pytest + Next.js build checks, and validate the 3-minute Chaos Mode jury script end-to-end.",
       "prd_refs": ["Section 9", "Section 10: Day 7–8", "Blueprint Section 12"],
       "dependencies": ["EPIC-6", "EPIC-7"],
@@ -462,7 +462,7 @@
         {
           "id": "PS-801",
           "title": "4-Switch Chaos Mode Switchboard & Telemetry Simulator Drawer",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "/command",
@@ -474,7 +474,7 @@
         {
           "id": "PS-802",
           "title": "Backend Pytest Suite (FSM, PostGIS, SETNX, Scoring, Outbox, SMS)",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 5,
           "portal": "apps/api/tests",
@@ -485,7 +485,7 @@
         {
           "id": "PS-803",
           "title": "Frontend Typecheck, Serwist PWA Production Build & Runtime Audit",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "apps/web",
@@ -497,7 +497,7 @@
         {
           "id": "PS-804",
           "title": "3-Minute Chaos Mode End-to-End Walkthrough & Verification",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "points": 3,
           "portal": "All Portals",

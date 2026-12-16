@@ -61,30 +61,39 @@ async def compute_route_eta(
     dist_km = haversine_km(origin_lat, origin_lng, dest_lat, dest_lng)
     fallback_polyline = [[origin_lng, origin_lat], [dest_lng, dest_lat]]
 
+    cache_key = f"route:{origin_lat:.5f}:{origin_lng:.5f}:{dest_lat:.5f}:{dest_lng:.5f}"
+    cached = await store.get_json(cache_key)
+    async def remember(result):
+        await store.set_json(cache_key, result, ex=86400)
+        return result
     if chaos.get("kill_4g"):
+        if cached: return {**cached, "source": "OFFLINE_CACHE"}
         eta_min = max(2.0, round((dist_km / 45.0) * 60.0, 1))
         return {
             "eta_min": eta_min,
             "distance_km": round(dist_km, 2),
-            "source": "OFFLINE_CACHE",
+            "source": "OFFLINE_ESTIMATE",
             "polyline": fallback_polyline,
         }
 
     # 1. Try Mappls Primary
-    token = await get_mappls_token(store)
+    settings = get_settings()
+    token = settings.mappls_static_key or await get_mappls_token(store)
     if token:
         try:
-            url = f"https://apis.mappls.com/advancedmaps/v1/{token}/route_eta/driving/{origin_lng},{origin_lat};{dest_lng},{dest_lat}"
+            url = (f"https://route.mappls.com/route/direction/route_eta/driving/{origin_lng},{origin_lat};{dest_lng},{dest_lat}"
+                   if settings.mappls_static_key else f"https://apis.mappls.com/advancedmaps/v1/{token}/route_eta/driving/{origin_lng},{origin_lat};{dest_lng},{dest_lat}")
             async with httpx.AsyncClient(timeout=4.0) as client:
-                resp = await client.get(url, params={"geometries": "geojson", "overview": "full"})
+                resp = await client.get(url, params={"geometries": "geojson", "overview": "full", **({"access_token": token} if settings.mappls_static_key else {})})
                 if resp.status_code == 200:
-                    route = resp.json()["results"]["trips"][0]
-                    return {
+                    data = resp.json()
+                    route = (data.get("routes") or data.get("results", {}).get("trips") or data.get("results", {}).get("routes"))[0]
+                    return await remember({
                         "eta_min": max(1.0, round(route["duration"] / 60.0, 1)),
                         "distance_km": round(route["distance"] / 1000.0, 2),
                         "source": "MAPPLS",
                         "polyline": route.get("geometry", {}).get("coordinates", fallback_polyline),
-                    }
+                    })
         except Exception:
             pass
 
@@ -100,16 +109,18 @@ async def compute_route_eta(
                 payload = resp.json()
                 if payload.get("routes"):
                     route = payload["routes"][0]
-                    return {
+                    return await remember({
                         "eta_min": max(1.0, round(route["duration"] / 60.0, 1)),
                         "distance_km": round(route["distance"] / 1000.0, 2),
                         "source": "OSRM",
                         "polyline": route.get("geometry", {}).get("coordinates", fallback_polyline),
-                    }
+                    })
     except Exception:
         pass
 
-    # 3. Deterministic NH/SH fallback
+    if cached: return {**cached, "source": "CACHED_ROUTE"}
+
+    # 3. Deterministic estimate (not turn-by-turn navigation)
     eta_min = max(2.0, round((dist_km / 48.0) * 60.0, 1))
     return {
         "eta_min": eta_min,

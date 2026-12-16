@@ -239,7 +239,7 @@
           stories: [
             { id: "PS-101", title: "Canonical Epics & Stories JSON Manifest", status: "done", priority: "P0", points: 2, portal: "docs/epics.json", acceptance_criteria: ["8 Epics & 32 Stories mapped to PRD & Master Blueprint", "Explicit dependencies & day targets"] },
             { id: "PS-102", title: "Standalone Interactive Epics Dashboard HTML", status: "done", priority: "P0", points: 3, portal: "epics-dashboard.html", acceptance_criteria: ["Kanban, Epic Cards, 8-Day Roadmap & Chaos Matrix views", "LocalStorage persistence + JSON export"] },
-            { id: "PS-103", title: "Live /epics Route in Next.js App", status: "todo", priority: "P0", points: 3, portal: "/epics", acceptance_criteria: ["Reads shared epics.json & FastAPI module health", "Interactive filters by Epic, Priority & Status"] }
+            { id: "PS-103", title: "Live /epics Route in Next.js App", status: "done", priority: "P0", points: 3, portal: "/epics", acceptance_criteria: ["Reads shared epics.json & FastAPI module health", "Interactive filters by Epic, Priority & Status"] }
           ]
         },
         {
@@ -248,10 +248,10 @@
           summary: "Stand up monorepo (Next.js 15 + FastAPI), Docker Compose (PostGIS 16 + Redis 7), 3-Tier RBAC/Zero-Login auth, and real Odisha seed coordinates.",
           dependencies: ["EPIC-1"],
           stories: [
-            { id: "PS-201", title: "Docker Compose (PostGIS 16 + Redis 7) & Monorepo Config", status: "todo", priority: "P0", points: 3, portal: "Infra", acceptance_criteria: ["docker-compose.yml boots PostGIS and Redis cleanly", ".env.example supports Docker & Supabase/Upstash"] },
-            { id: "PS-202", title: "PostgreSQL + PostGIS Sovereign Schema & Incident FSM", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Hospitals, Rakshaks, Ambulances, Incidents, Outbox, e-DAR, Rah-Veer tables", "GIST spatial indexes"] },
-            { id: "PS-203", title: "Seed 15 Odisha Hospitals, 25 Rakshaks & 6 Ambulances", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Includes DHH Bhadrak, SCB Cuttack, and empanelled private ERs", "Covers Bhadrak, Keonjhar, Cuttack, Sundargarh, Nuapada"] },
-            { id: "PS-204", title: "3-Tier Sovereign RBAC, Device PIN & Zero-Login Token Auth", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Zero-login 30m signed token for Rakshaks", "Device-bound PIN for 108 crew & role badges"] }
+            { id: "PS-201", title: "Docker Compose (PostGIS 16 + Redis 7) & Monorepo Config", status: "done", priority: "P0", points: 3, portal: "Infra", acceptance_criteria: ["docker-compose.yml boots PostGIS and Redis cleanly", ".env.example supports Docker & Supabase/Upstash"] },
+            { id: "PS-202", title: "PostgreSQL + PostGIS Sovereign Schema & Incident FSM", status: "done", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Hospitals, Rakshaks, Ambulances, Incidents, Outbox, e-DAR, Rah-Veer tables", "GIST spatial indexes"] },
+            { id: "PS-203", title: "Seed 15 Odisha Hospitals, 25 Rakshaks & 6 Ambulances", status: "done", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Includes DHH Bhadrak, SCB Cuttack, and empanelled private ERs", "Covers Bhadrak, Keonjhar, Cuttack, Sundargarh, Nuapada"] },
+            { id: "PS-204", title: "3-Tier Sovereign RBAC, Device PIN & Zero-Login Token Auth", status: "done", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Zero-login 30m signed token for Rakshaks", "Device-bound PIN for 108 crew & role badges"] }
           ]
         },
         {
@@ -260,10 +260,10 @@
           summary: "Ingest crashes automatically via Sensor JSON, 160-byte 2G SMS, Phase-2 IoT stub, and Shadow Odia/Hindi Voice AI with 0ms human bypass.",
           dependencies: ["EPIC-2"],
           stories: [
-            { id: "PS-301", title: "Unified Sensor Intake (PHONE_MEMS, CCTV_IEMS, I3MS_TRUCK, LORA_SOS)", status: "todo", priority: "P0", points: 5, portal: "/api/v1/intake/sensor", acceptance_criteria: ["Validates g_force, mappls_eloc, confidence & timestamp", "Auto-creates Incident & fans out via WebSocket"] },
-            { id: "PS-302", title: "160-Byte Offline 2G SMS Packet Parser (PS1|lat,lng|HEAD|2|CRC16)", status: "todo", priority: "P0", points: 3, portal: "/api/v1/intake/sms-webhook", acceptance_criteria: ["Parses compressed PS1 packet & checks CRC16", "Supports Twilio/Fast2SMS webhook payloads"] },
-            { id: "PS-303", title: "Non-Blocking Shadow Odia/Hindi Voice AI (Bhashini/Groq/Gemini)", status: "todo", priority: "P0", points: 5, portal: "/api/v1/intake/voice", acceptance_criteria: ["Extracts strict JSON trauma tags", "0ms bypass to Human 108 Queue when Kill AI is ON"] },
-            { id: "PS-304", title: "Phase-2 LoRaWAN / i3MS Hardware Ingestion Webhook Stub", status: "todo", priority: "P1", points: 2, portal: "/api/v1/iot/webhook", acceptance_criteria: ["Accepts MQTTS/i3MS telemetry into intake pipeline"] }
+            { id: "PS-301", title: "Unified Sensor Intake (PHONE_MEMS, CCTV_IEMS, I3MS_TRUCK, LORA_SOS)", status: "done", priority: "P0", points: 5, portal: "/api/v1/intake/sensor", acceptance_criteria: ["Validates g_force, mappls_eloc, confidence & timestamp", "Auto-creates Incident & fans out via WebSocket"] },
+            { id: "PS-302", title: "160-Byte Offline 2G SMS Packet Parser (PS1|lat,lng|HEAD|2|CRC16)", status: "done", priority: "P0", points: 3, portal: "/api/v1/intake/sms-webhook", acceptance_criteria: ["Parses compressed PS1 packet & checks CRC16", "Supports Twilio/Fast2SMS webhook payloads"] },
+            { id: "PS-303", title: "Non-Blocking Shadow Odia/Hindi Voice AI (Bhashini/Groq/Gemini)", status: "done", priority: "P0", points: 5, portal: "/api/v1/intake/voice", acceptance_criteria: ["Extracts strict JSON trauma tags", "0ms bypass to Human 108 Queue when Kill AI is ON"] },
+            { id: "PS-304", title: "Phase-2 LoRaWAN / i3MS Hardware Ingestion Webhook Stub", status: "done", priority: "P1", points: 2, portal: "/api/v1/iot/webhook", acceptance_criteria: ["Accepts MQTTS/i3MS telemetry into intake pipeline"] }
           ]
         },
         {
@@ -272,10 +272,10 @@
           summary: "Dispatch 3 nearest Rakshaks within 2km using PostGIS + Redis SETNX atomic locks, 30s SMS/IVR + 45s 5km cascade, and signed ₹25k Rah-Veer QR PDF.",
           dependencies: ["EPIC-2"],
           stories: [
-            { id: "PS-401", title: "PostGIS 2km Search + 45s 5km Cascade + Redis SETNX Lock", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["ST_DWithin(2000m) returns 3 nearest active Rakshaks", "SET NX EX 900 prevents concurrent claim collisions"] },
-            { id: "PS-402", title: "WhatsApp / 2G SMS Dispatch Adapter & 30s Fallback Simulator", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Meta WhatsApp / Twilio when keyed; live simulator otherwise", "30s escalation to SMS/IVR if unclaimed"] },
-            { id: "PS-403", title: "Zero-Login Volunteer Link (/rakshak/[token]) with Audio First-Aid", status: "todo", priority: "P0", points: 3, portal: "/rakshak/[token]", acceptance_criteria: ["Crash pin + 3-step audio first-aid guide", "One-tap Accept / Reached Spot updates timeline"] },
-            { id: "PS-404", title: "Signed QR & PDF ₹25,000 Rah-Veer Certificate Generator", status: "todo", priority: "P0", points: 3, portal: "/api/v1/incidents/{id}/rah-veer", acceptance_criteria: ["HMAC-SHA256 signed QR payload + downloadable PDF", "Issued immediately upon 1-tap ER QR scan"] }
+            { id: "PS-401", title: "PostGIS 2km Search + 45s 5km Cascade + Redis SETNX Lock", status: "done", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["ST_DWithin(2000m) returns 3 nearest active Rakshaks", "SET NX EX 900 prevents concurrent claim collisions"] },
+            { id: "PS-402", title: "WhatsApp / 2G SMS Dispatch Adapter & 30s Fallback Simulator", status: "done", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Meta WhatsApp / Twilio when keyed; live simulator otherwise", "30s escalation to SMS/IVR if unclaimed"] },
+            { id: "PS-403", title: "Zero-Login Volunteer Link (/rakshak/[token]) with Audio First-Aid", status: "done", priority: "P0", points: 3, portal: "/rakshak/[token]", acceptance_criteria: ["Crash pin + 3-step audio first-aid guide", "One-tap Accept / Reached Spot updates timeline"] },
+            { id: "PS-404", title: "Signed QR & PDF ₹25,000 Rah-Veer Certificate Generator", status: "done", priority: "P0", points: 3, portal: "/api/v1/incidents/{id}/rah-veer", acceptance_criteria: ["HMAC-SHA256 signed QR payload + downloadable PDF", "Issued immediately upon 1-tap ER QR scan"] }
           ]
         },
         {
@@ -284,10 +284,10 @@
           summary: "Combine Mappls Route ETA + MapLibre/OSRM fallback with 6-hour Redis TTL, hard clinical gates, 10s Auto-IVR confirm, and deterministic weighted scoring.",
           dependencies: ["EPIC-2"],
           stories: [
-            { id: "PS-501", title: "Mappls OAuth2 ETA + Mappls Pin (eLoc) Client with OSRM Fallback", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Redis-cached Mappls OAuth2 token + route_eta call", "Seamless OSRM / NH-SH Haversine fallback"] },
-            { id: "PS-502", title: "6-Hour Redis TTL Hospital Truth Store & Passive 108 Rating", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["hosp:status:{id} EXPIRE 21600 for CT/Blood/Anesthetist/ICU", "2-sec 108 arrival rating updates trust"] },
-            { id: "PS-503", title: "Hard Clinical Gate, 10s Auto-IVR Fallback & Weighted Scoring Engine", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Rejects closed DHH Bhadrak on HEAD injury", "Triggers 10s Auto-IVR & locks best empanelled private ER"] },
-            { id: "PS-504", title: "Unified PranaMap Component (Mappls Vector SDK + MapLibre + Offline HUD)", status: "todo", priority: "P0", points: 5, portal: "apps/web", acceptance_criteria: ["Mappls Vector SDK v3.0 primary, MapLibre+OSM fallback", "IndexedDB cached polyline when offline"] }
+            { id: "PS-501", title: "Mappls OAuth2 ETA + Mappls Pin (eLoc) Client with OSRM Fallback", status: "done", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Redis-cached Mappls OAuth2 token + route_eta call", "Seamless OSRM / NH-SH Haversine fallback"] },
+            { id: "PS-502", title: "6-Hour Redis TTL Hospital Truth Store & Passive 108 Rating", status: "done", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["hosp:status:{id} EXPIRE 21600 for CT/Blood/Anesthetist/ICU", "2-sec 108 arrival rating updates trust"] },
+            { id: "PS-503", title: "Hard Clinical Gate, 10s Auto-IVR Fallback & Weighted Scoring Engine", status: "done", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Rejects closed DHH Bhadrak on HEAD injury", "Triggers 10s Auto-IVR & locks best empanelled private ER"] },
+            { id: "PS-504", title: "Unified PranaMap Component (Mappls Vector SDK + MapLibre + Offline HUD)", status: "done", priority: "P0", points: 5, portal: "apps/web", acceptance_criteria: ["Mappls Vector SDK v3.0 primary, MapLibre+OSM fallback", "IndexedDB cached polyline when offline"] }
           ]
         },
         {
@@ -296,11 +296,11 @@
           summary: "Build /command, /ambulance (Serwist + Dexie.js offline PWA), /hospital, /police, and /sos in the high-contrast emergency command aesthetic.",
           dependencies: ["EPIC-3", "EPIC-4", "EPIC-5"],
           stories: [
-            { id: "PS-601", title: "Command Center Portal (/command) & Collector Lethality Scorecard", status: "todo", priority: "P0", points: 8, portal: "/command", acceptance_criteria: ["Full-screen map, closed-ICU strike-through, CCTV video CV trigger", "Shadow AI feed, WebSocket log, Collector Scorecard"] },
-            { id: "PS-602", title: "Offline-First 108 Crew PWA (/ambulance) with Serwist & Dexie.js", status: "todo", priority: "P0", points: 8, portal: "/ambulance", acceptance_criteria: ["Works in Airplane Mode with cached route & IndexedDB vitals queue", "Includes DeviceMotionEvent >4G demo tab & Clinical Override"] },
-            { id: "PS-603", title: "Hospital ER Desk (/hospital) — Pre-Arrival Alarm, 6h TTL, PM-RAHAT & QR", status: "todo", priority: "P0", points: 5, portal: "/hospital", acceptance_criteria: ["WebSocket Pre-Arrival Alarm + 4 giant shift toggles with TTL badge", "10s Auto-IVR modal, ₹1.5L PM-RAHAT Admit & Rah-Veer QR"] },
-            { id: "PS-604", title: "Police e-DAR Portal (/police) with 1-Click Verify & SLA Pills", status: "todo", priority: "P0", points: 5, portal: "/police", acceptance_criteria: ["Auto-filled e-DAR drafts, 1-Click Verify & 0h/12h/18h SLA pills", "TMS 2.0 10-day payout badge & offline PDF+QR"] },
-            { id: "PS-605", title: "Zero-Login Bystander Web SOS (/sos) & Live ETA Link", status: "todo", priority: "P0", points: 3, portal: "/sos", acceptance_criteria: ["Zero-login 1-tap GPS + injury tag crash report", "Live assigned ambulance ETA tracking link"] }
+            { id: "PS-601", title: "Command Center Portal (/command) & Collector Lethality Scorecard", status: "done", priority: "P0", points: 8, portal: "/command", acceptance_criteria: ["Full-screen map, closed-ICU strike-through, CCTV video CV trigger", "Shadow AI feed, WebSocket log, Collector Scorecard"] },
+            { id: "PS-602", title: "Offline-First 108 Crew PWA (/ambulance) with Serwist & Dexie.js", status: "done", priority: "P0", points: 8, portal: "/ambulance", acceptance_criteria: ["Works in Airplane Mode with cached route & IndexedDB vitals queue", "Includes DeviceMotionEvent >4G demo tab & Clinical Override"] },
+            { id: "PS-603", title: "Hospital ER Desk (/hospital) — Pre-Arrival Alarm, 6h TTL, PM-RAHAT & QR", status: "done", priority: "P0", points: 5, portal: "/hospital", acceptance_criteria: ["WebSocket Pre-Arrival Alarm + 4 giant shift toggles with TTL badge", "10s Auto-IVR modal, ₹1.5L PM-RAHAT Admit & Rah-Veer QR"] },
+            { id: "PS-604", title: "Police e-DAR Portal (/police) with 1-Click Verify & SLA Pills", status: "done", priority: "P0", points: 5, portal: "/police", acceptance_criteria: ["Auto-filled e-DAR drafts, 1-Click Verify & 0h/12h/18h SLA pills", "TMS 2.0 10-day payout badge & offline PDF+QR"] },
+            { id: "PS-605", title: "Zero-Login Bystander Web SOS (/sos) & Live ETA Link", status: "done", priority: "P0", points: 3, portal: "/sos", acceptance_criteria: ["Zero-login 1-tap GPS + injury tag crash report", "Live assigned ambulance ETA tracking link"] }
           ]
         },
         {
@@ -309,10 +309,10 @@
           summary: "Ensure zero dropped e-DAR/TMS claims when NIC portals fail via Transactional Outbox, DLQ, Circuit Breaker, signed offline PDF+QR, and 0h/12h/18h SLA escalation.",
           dependencies: ["EPIC-2"],
           stories: [
-            { id: "PS-701", title: "Transactional Outbox Table, Retry Worker & DLQ Inspector", status: "todo", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Atomic outbox_events write on ER admission", "APScheduler retry worker + DLQ visibility"] },
-            { id: "PS-702", title: "Circuit Breaker & Local Mock e-DAR / NHA TMS 2.0 + ABDM Server", status: "todo", priority: "P0", points: 3, portal: "/api/mock-govt", acceptance_criteria: ["Matches NIC e-DAR / ABDM HFR / TMS 2.0 schemas", "Circuit opens when Kill e-DAR Server switch is ON"] },
-            { id: "PS-703", title: "0h IIC -> 12h SDPO -> 18h SP SLA Escalation & 1000x Fast-Forward", status: "todo", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Escalates unverified e-DAR cases across 0h/12h/18h", "Includes 1000x demo timer & offline signed PDF+QR"] },
-            { id: "PS-704", title: "Monthly District Lethality Scorecard Aggregation API", status: "todo", priority: "P1", points: 3, portal: "/api/v1/police/scorecard", acceptance_criteria: ["District lethality, response SLA & closed-ICU flags with zero raw PII"] }
+            { id: "PS-701", title: "Transactional Outbox Table, Retry Worker & DLQ Inspector", status: "done", priority: "P0", points: 5, portal: "apps/api", acceptance_criteria: ["Atomic outbox_events write on ER admission", "APScheduler retry worker + DLQ visibility"] },
+            { id: "PS-702", title: "Circuit Breaker & Local Mock e-DAR / NHA TMS 2.0 + ABDM Server", status: "done", priority: "P0", points: 3, portal: "/api/mock-govt", acceptance_criteria: ["Matches NIC e-DAR / ABDM HFR / TMS 2.0 schemas", "Circuit opens when Kill e-DAR Server switch is ON"] },
+            { id: "PS-703", title: "0h IIC -> 12h SDPO -> 18h SP SLA Escalation & 1000x Fast-Forward", status: "done", priority: "P0", points: 3, portal: "apps/api", acceptance_criteria: ["Escalates unverified e-DAR cases across 0h/12h/18h", "Includes 1000x demo timer & offline signed PDF+QR"] },
+            { id: "PS-704", title: "Monthly District Lethality Scorecard Aggregation API", status: "done", priority: "P1", points: 3, portal: "/api/v1/police/scorecard", acceptance_criteria: ["District lethality, response SLA & closed-ICU flags with zero raw PII"] }
           ]
         },
         {
@@ -321,10 +321,10 @@
           summary: "Wire the 4-switch Chaos Mode Switchboard on /command, verify backend & frontend tests, and validate the 3-minute Chaos Mode jury walkthrough.",
           dependencies: ["EPIC-6", "EPIC-7"],
           stories: [
-            { id: "PS-801", title: "4-Switch Chaos Mode Switchboard & Telemetry Simulator Drawer", status: "todo", priority: "P0", points: 5, portal: "/command", acceptance_criteria: ["Switches: Kill 4G, Kill Voice AI, Close DHH Bhadrak ICU, Kill e-DAR", "Quick-fire MEMS, CCTV, 2G SMS & IoT buttons"] },
-            { id: "PS-802", title: "Backend Pytest Suite (FSM, PostGIS, SETNX, Scoring, Outbox, SMS)", status: "todo", priority: "P0", points: 5, portal: "apps/api/tests", acceptance_criteria: ["All unit & integration tests pass cleanly"] },
-            { id: "PS-803", title: "Frontend Typecheck, Serwist PWA Production Build & Runtime Audit", status: "todo", priority: "P0", points: 3, portal: "apps/web", acceptance_criteria: ["npm run typecheck && npm run build pass with 0 errors", "Offline PWA & IndexedDB sync verified"] },
-            { id: "PS-804", title: "3-Minute Chaos Mode End-to-End Walkthrough & Verification", status: "todo", priority: "P0", points: 3, portal: "All Portals", acceptance_criteria: ["Demo 1, Demo 2 & Demo 3 verified end-to-end in walkthrough.md"] }
+            { id: "PS-801", title: "4-Switch Chaos Mode Switchboard & Telemetry Simulator Drawer", status: "done", priority: "P0", points: 5, portal: "/command", acceptance_criteria: ["Switches: Kill 4G, Kill Voice AI, Close DHH Bhadrak ICU, Kill e-DAR", "Quick-fire MEMS, CCTV, 2G SMS & IoT buttons"] },
+            { id: "PS-802", title: "Backend Pytest Suite (FSM, PostGIS, SETNX, Scoring, Outbox, SMS)", status: "done", priority: "P0", points: 5, portal: "apps/api/tests", acceptance_criteria: ["All unit & integration tests pass cleanly"] },
+            { id: "PS-803", title: "Frontend Typecheck, Serwist PWA Production Build & Runtime Audit", status: "done", priority: "P0", points: 3, portal: "apps/web", acceptance_criteria: ["npm run typecheck && npm run build pass with 0 errors", "Offline PWA & IndexedDB sync verified"] },
+            { id: "PS-804", title: "3-Minute Chaos Mode End-to-End Walkthrough & Verification", status: "done", priority: "P0", points: 3, portal: "All Portals", acceptance_criteria: ["Demo 1, Demo 2 & Demo 3 verified end-to-end in walkthrough.md"] }
           ]
         }
       ]

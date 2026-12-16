@@ -22,7 +22,17 @@ class ConnectionManager:
         dead: list[WebSocket] = []
         for connection in list(self.active_connections):
             try:
-                await connection.send_text(message)
+                actor = getattr(connection.state, "actor", {})
+                if actor.get("role") in {"MAINTAINER", "COLLECTOR"}: continue
+                # Broadcast invalidation only; sensitive case data is fetched through scoped APIs.
+                safe = {}
+                if event_type == "ER_PRE_ARRIVAL_ALARM":
+                    if actor.get("role") == "HOSPITAL_ER" and actor.get("facility_id") == payload.get("hospital_id"):
+                        safe = {k: payload.get(k) for k in ["case_code", "hospital_name", "eta_min", "trauma_type", "auto_ivr_triggered"]}
+                    else: continue
+                if event_type == "AUTO_IVR_REQUIRED" and actor.get("facility_id") in payload.get("candidates", []):
+                    safe = {"confirmation_required": True}
+                await connection.send_text(json.dumps({"type": event_type, "payload": safe}))
             except Exception:
                 dead.append(connection)
         for conn in dead:

@@ -22,7 +22,10 @@ class Hospital(Base):
     tier: Mapped[str] = mapped_column(String(40), nullable=False)  # DHH | MEDICAL_COLLEGE | PRIVATE_EMPANELLED
     lat: Mapped[float] = mapped_column(Float, nullable=False)
     lng: Mapped[float] = mapped_column(Float, nullable=False)
-    location: Mapped[Any] = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=True)
+    location: Mapped[Any] = mapped_column(
+        Geography(geometry_type="POINT", srid=4326, spatial_index=False).with_variant(Text(), "sqlite"),
+        nullable=True,
+    )
     mappls_eloc: Mapped[str] = mapped_column(String(24), default="")
     phone: Mapped[str] = mapped_column(String(32), default="+916784250108")
     ct_scan_active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -46,7 +49,10 @@ class RakshakResponder(Base):
     zone: Mapped[str] = mapped_column(String(80), default="NH-16")
     lat: Mapped[float] = mapped_column(Float, nullable=False)
     lng: Mapped[float] = mapped_column(Float, nullable=False)
-    location: Mapped[Any] = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=True)
+    location: Mapped[Any] = mapped_column(
+        Geography(geometry_type="POINT", srid=4326, spatial_index=False).with_variant(Text(), "sqlite"),
+        nullable=True,
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     whatsapp_opt_in: Mapped[bool] = mapped_column(Boolean, default=True)
     trained_tier: Mapped[str] = mapped_column(String(32), default="RAKSHAK")  # RAKSHAK | JUNIOR_RAKSHAK
@@ -152,3 +158,16 @@ class OutboxEvent(Base):
     last_error: Mapped[str] = mapped_column(Text, default="")
     next_retry_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class MutationReceipt(Base):
+    __tablename__ = "mutation_receipts"
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    incident_id: Mapped[str] = mapped_column(String(64), ForeignKey("incidents.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class GovernanceSetting(Base):
+    __tablename__ = "governance_settings"
+    key: Mapped[str] = mapped_column(String(120), primary_key=True)
+    value: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)

@@ -66,8 +66,8 @@ async def ensure_edar_draft_and_outbox(
         aggregate_id=incident.id,
         target="EDAR_TMS",
         payload=draft_payload,
-        status="RETRYING" if chaos.get("kill_edar_server") else "PENDING",
-        retry_count=1 if chaos.get("kill_edar_server") else 0,
+        status="PENDING",
+        retry_count=0,
         last_error="503 Govt e-DAR Server Down (Queued in Outbox)" if chaos.get("kill_edar_server") else "",
     )
     db.add(outbox)
@@ -91,8 +91,10 @@ async def get_collector_scorecard(db: AsyncSession, store: RedisStore = redis_st
     """
     Monthly District Lethality Scorecard (Zero raw PII — aggregated telemetry only).
     """
-    incidents = list((await db.execute(select(Incident))).scalars().all())
-    edars = list((await db.execute(select(EdarRecord))).scalars().all())
+    now = datetime.now(timezone.utc)
+    month_start = now.replace(day=1,hour=0,minute=0,second=0,microsecond=0)
+    incidents = list((await db.execute(select(Incident).where(Incident.created_at >= month_start))).scalars().all())
+    edars = list((await db.execute(select(EdarRecord).where(EdarRecord.sla_started_at >= month_start))).scalars().all())
     hospitals = list((await db.execute(select(Hospital))).scalars().all())
     chaos = await get_chaos_state(store)
 
@@ -167,6 +169,8 @@ async def get_collector_scorecard(db: AsyncSession, store: RedisStore = redis_st
         rows.append(d)
 
     return {
+        "period": now.strftime("%Y-%m"),
+        "baseline_source": "User-provided PRD; contextual figures, not measured by this system",
         "baseline_state_lethality_2025": 50.7,
         "baseline_state_lethality_2026_ytd": 52.1,
         "india_avg_lethality": 36.7,
@@ -175,3 +179,14 @@ async def get_collector_scorecard(db: AsyncSession, store: RedisStore = redis_st
         "road_safety_fund_cr": 86.0,
         "districts": rows,
     }
+
+
+async def tick_sla(db: AsyncSession):
+    now = datetime.now(timezone.utc)
+    records = (await db.execute(select(EdarRecord).where(EdarRecord.verified_at.is_(None)))).scalars().all()
+    for row in records:
+        started = row.sla_started_at
+        if started.tzinfo is None: started = started.replace(tzinfo=timezone.utc)
+        elapsed = max(0, (now - started).total_seconds() / 3600)
+        if elapsed > row.sla_elapsed_hours: apply_sla_hours(row, elapsed - row.sla_elapsed_hours)
+    await db.commit()
